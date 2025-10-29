@@ -1,0 +1,22 @@
+<h1>Crear cuenta (REGISTRAR)</h1>
+
+    <form action="/api/users/register" method="POST">
+        <label>Nombre:</label>
+        <input type="text" name="first_name" required>
+
+        <label>Apellido:</label>
+        <input type="text" name="last_name" required>
+
+        <label>Edad:</label>
+        <input type="number" name="age" min="1" required>
+
+        <label>Email:</label>
+        <input type="email" name="email" required>
+
+        <label>Contraseña:</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Registrarme</button>
+    </form>
+
+    <p>¿Ya tienes una cuenta? <a href="/login">Inicia sesión aquí</a></p>

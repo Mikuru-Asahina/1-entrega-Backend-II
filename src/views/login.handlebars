@@ -1,0 +1,18 @@
+<h1>Iniciar Sesión (LOGIN)</h1>
+
+    <form action="/api/sessions/login" method="POST">
+        <label>Email:</label>
+        <input type="email" name="email" required>
+
+        <label>Contraseña:</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Ingresar</button>
+    </form>
+
+    <p>¿No tienes cuenta? <a href="/register">Regístrate aquí</a></p>
+    <p>¿Olvidaste tu contraseña? <a href="/forgot-password">Recupérala aquí</a></p>
+
+    {{#if error}}
+        <p style="color:red;">{{error}}</p>
+    {{/if}}
