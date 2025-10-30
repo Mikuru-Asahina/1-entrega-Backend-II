@@ -1,36 +1,44 @@
 const express = require("express")
-const envs = require("./config/envs.js")
-const connectDB = require("./config/db.js")
 const cookieParser = require("cookie-parser")
 const exphbs = require("express-handlebars")
 const path = require("path")
 
+// Configuración y conexión
+const envs = require("./config/envs.js")
+const connectDB = require("./config/db.js")
+
 // Routers
-const usersRouter = require("./routes/session.routes.js")
-const viewRoutes = require("./routes/views.routes.js")
+const sessionRoutes = require("./routes/session.routes.js")
+const viewsRoutes = require("./routes/views.routes.js")
 
 //settings
 const app = express()
-app.set("PORT", envs.port)
-const port = app.get("PORT")
-
-// Conexión a MongoDB
-connectDB()
+app.set("PORT", envs.PORT)
+//const port = app.get("PORT")
+const port = envs.PORT || 3000
 
 // middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser("SecretCookieKey"))
-app.use(express.static(path.join(__dirname, "public")))
 
-// Configurar Handlebars
+// Handlebars
 app.engine("handlebars", exphbs.engine());
 app.set("views", path.join(__dirname, "views"))
-app.set("view engine", "handlebars");
+app.set("view engine", "handlebars")
 
-//Rutas de API's y Vistas
-app.use("/api/users", usersRouter)
-app.use("/", viewRoutes)
+// Archivos estáticos
+app.use(express.static(path.join(__dirname, "public")))
+
+// Montar routers 
+app.use("/", viewsRoutes)                   // GET /login, /register, /forgot-password, /reset-password, /current (vistas)
+app.use("/api/sessions", sessionRoutes)     // POST /api/sessions/login, etc.
+/*
+NOTA: el orden es importante: los middlewares antes de los routers; las rutas de vistas (/) montadas antes de la API no suelen interferir porque son GET, pero respeta consistencia.
+*/
+
+// Conexión a MongoDB
+connectDB()
 
 app.listen(port, () => {
     console.log(`Servidor corriendo en el puerto ${port}`)

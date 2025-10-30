@@ -1,29 +1,40 @@
 const jwt = require("jsonwebtoken")
-const envs = require("../config/envs")
-
-const JWT_SECRET = envs.jwt_secret || "claveSuperSecreta"
+const { JWT_SECRET } = require("../config/envs")
 
 function generateToken(user) {
-  return jwt.sign(
-    {
-      id: user._id,
-      email: user.email,
-      role: user.role,
-      first_name: user.first_name,
-      last_name: user.last_name,
-    },
-    JWT_SECRET,
-    { expiresIn: "1h" } 
-  );
+  const payload = {
+    id: user._id,
+    email: user.email,
+    role: user.role,
+    first_name: user.first_name,
+    last_name: user.last_name,
+    age: user.age,
+  }
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: "1h" })
 }
 
 function verifyToken(token) {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, JWT_SECRET)
   } catch (error) {
-    console.error("Token inválido o expirado:", error.message);
-    return null;
+    console.error("Token inválido o expirado:", error.message)
+    return null
   }
 }
 
-module.exports = { generateToken, verifyToken };
+function authentication(req, res, next) {
+  const token = req.signedCookies.currentUser // o req.cookies.currentUser si no tiene firma
+  if (!token) {
+    console.log("No se encontró la cookie currentUser")
+    return res.redirect("/login")
+  }
+  const decoded = verifyToken(token)
+  if (!decoded) {
+    console.log("Token inválido o expirado")
+    return res.redirect("/login")
+  }
+  req.user = decoded
+  next()
+}
+
+module.exports = { generateToken, verifyToken, authentication }
