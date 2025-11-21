@@ -1,36 +1,44 @@
-const mongoose = require("mongoose")
+import mongoose from "mongoose"
+import isEmail from "validator/lib/isEmail.js"
+//import validator from "validator"
 
 const userSchema = new mongoose.Schema(
     {
         first_name: {
             type: String,
-            required: true,
-            trim: true,
+            required: [true, "first_name is required"],
+            trim: true
         },
         last_name: {
             type: String,
-            required: true,
-            trim: true,
+            required: [true, "last_name is required"],
+            trim: true
         },
         email: {
             type: String,
-            required: true,
+            required: [true, "email is required"],
             unique: true, 
             trim: true,
+            lowercase: true,
+            //match: [/^\S+@\S+\.\S+$/, "Invalid email format"] // OPCIONAL para pruebas
+            validate: {
+                validator: (v) => isEmail(v),
+                message: props => `${props.value} is not a valid email`
+            }
         },
         age: {
             type: Number,
             required: true,
-            min: 18,
+            min: [18, "Minimum age is 18"]
         },
         password: {
             type: String,
-            required: true, 
+            required: [true, "Password is required"] 
         },
-        cart: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "carts", 
-        },
+        orders: [{ 
+            type: mongoose.Schema.Types.ObjectId, 
+            ref: "Order" 
+        }],
         role: {
             type: String,
             enum: ["user", "admin"],
@@ -42,6 +50,4 @@ const userSchema = new mongoose.Schema(
     }
 )
 
-const userModel = mongoose.model("users", userSchema);
-
-module.exports = userModel
+export const UserModel = mongoose.model("User", userSchema)

@@ -1,7 +1,7 @@
-const mongoose = require("mongoose")
-const envs = require("./envs.js")
+import mongoose from "mongoose"
+import envs from "./envs.js"
 
-async function connectDB() {
+export async function connectDB() {
     try {
         if (!envs.MONGODB_URL) {
         throw new Error(
@@ -9,10 +9,9 @@ async function connectDB() {
         )
         }
         await mongoose.connect(envs.MONGODB_URL)
+        console.log("MongoDB conectado")
     } catch (error) {
         console.error("Error al conectar a MongoDB:", error.message)
         process.exit(1)
     }
 }
-
-module.exports = connectDB

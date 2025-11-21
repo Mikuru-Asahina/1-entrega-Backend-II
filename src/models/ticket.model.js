@@ -1,0 +1,31 @@
+import mongoose from "mongoose";
+import { v4 as uuidv4 } from "uuid";
+
+const ticketSchema = new mongoose.Schema(
+    {
+        code: {
+        type: String,
+        unique: true,
+        default: uuidv4, // autogenera código único
+        },
+        purchase_datetime: {
+        type: Date,
+        default: Date.now,
+        },
+        amount: {
+        type: Number,
+        required: true,
+        },
+        purchaser: {
+        type: String,
+        required: true,
+        lowercase: true,
+        trim: true,
+        },
+    },
+    {
+        timestamps: true,
+    }
+);
+
+export const TicketModel = mongoose.model("Ticket", ticketSchema)

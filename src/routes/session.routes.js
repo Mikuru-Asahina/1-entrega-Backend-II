@@ -1,8 +1,8 @@
-const express = require("express")
-const bcrypt = require("bcrypt")
-const userModel = require("../models/user.model.js")
-const envs = require("../config/envs")
-const { generateToken, verifyToken } = require("../utils/jwt.js")
+import express from "express"
+import bcrypt from "bcrypt"
+import { UserModel } from "../models/user.model.js"
+import envs from "../config/envs.js"
+import { generateToken, verifyToken } from "../utils/jwt.js"
 const router = express.Router()
 
 // REGISTRO DE USUARIO
@@ -19,11 +19,10 @@ router.post("/register", async (req, res) => {
     }
     console.log("Datos recibidos para registro:", { first_name, last_name, email, age: ageNum })
     
-    const userExist = await userModel.findOne({ email })  // Verificar duplicado
+    const userExist = await UserModel.findOne({ email })  // Verificar duplicado
     if (userExist) {
       return res.status(400).render("register", { error: "El correo ya existe" });
     }
-
     const hashedPassword = bcrypt.hashSync(password, bcrypt.genSaltSync(10));
 
     const newUser = {
@@ -33,7 +32,7 @@ router.post("/register", async (req, res) => {
       age: ageNum,
       password: hashedPassword,
     }
-    const created = await userModel.create(newUser) //Usuario nuevo creado
+    const created = await UserModel.create(newUser) //Usuario nuevo creado
     return res.status(201).redirect("/login");
   } catch (err) {
     // Muestra errores completos para diagnosticar
@@ -54,7 +53,7 @@ router.post("/register", async (req, res) => {
 router.post("/login", async (req, res) => {
   const { email, password } = req.body
   try {
-    const user = await userModel.findOne({ email })
+    const user = await UserModel.findOne({ email })
     if (!user) {
       return res.status(401).render("login", { error: "Usuario no encontrado" })
     }
@@ -106,7 +105,7 @@ router.post("/logout", (req, res) => {
 router.post("/forgot-password", async (req, res) => {
   const { email } = req.body;
   try {
-    const user = await userModel.findOne({ email });
+    const user = await UserModel.findOne({ email });
     if (!user) {
       console.log("Correo no encontrado")
       return res.status(404).render("forgotPassword", { error: "Correo no encontrado" })
@@ -136,7 +135,7 @@ router.post("/reset-password", async (req, res) => {
       return res.status(400).render("resetPassword", { error: "Token inválido o expirado" })
     }
 
-    const user = await userModel.findOne({ email: decoded.email })
+    const user = await UserModel.findOne({ email: decoded.email })
     if (!user) {
       return res.status(404).render("resetPassword", { error: "Usuario no encontrado" })
     }
@@ -152,4 +151,4 @@ router.post("/reset-password", async (req, res) => {
   }
 })
 
-module.exports = router
+export default router

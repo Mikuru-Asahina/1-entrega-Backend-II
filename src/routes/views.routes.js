@@ -1,5 +1,5 @@
-const express = require("express")
-const { authentication } = require("../utils/jwt.js")
+import express from "express"
+import { authentication } from "../utils/jwt.js"
 const router = express.Router()
 
 router.get("/login", (req, res) => {
@@ -24,4 +24,4 @@ router.get("/", (req, res) => {
   res.redirect("/login")
 })
 */
-module.exports = router
+export default router

@@ -1,5 +1,6 @@
-const jwt = require("jsonwebtoken")
-const { JWT_SECRET } = require("../config/envs")
+import jwt from "jsonwebtoken"
+import envs from "../config/envs.js"
+const { JWT_SECRET } = envs
 
 function generateToken(user) {
   const payload = {
@@ -37,4 +38,5 @@ function authentication(req, res, next) {
   next()
 }
 
-module.exports = { generateToken, verifyToken, authentication }
+export { generateToken, verifyToken, authentication }
+
