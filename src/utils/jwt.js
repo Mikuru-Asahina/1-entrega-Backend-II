@@ -23,20 +23,5 @@ function verifyToken(token) {
   }
 }
 
-function authentication(req, res, next) {
-  const token = req.signedCookies.currentUser // o req.cookies.currentUser si no tiene firma
-  if (!token) {
-    console.log("No se encontró la cookie currentUser")
-    return res.redirect("/login")
-  }
-  const decoded = verifyToken(token)
-  if (!decoded) {
-    console.log("Token inválido o expirado")
-    return res.redirect("/login")
-  }
-  req.user = decoded
-  next()
-}
-
-export { generateToken, verifyToken, authentication }
+export { generateToken, verifyToken }
 

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import CartsController from "../controllers/carts.controller.js";
 import { current } from "../middlewares/current.js";
-import { authorizeRoles } from "../middlewares/authorization.js";
+import { authorizeRoles, ensureOwnerOfCart } from "../middlewares/authorization.js";
 
 const router = Router();
 
@@ -15,6 +15,7 @@ router.post(
     "/:cid/product/:pid",
     current,                    // <- Identifica al usuario autenticado
     authorizeRoles("user"),     // <- Verifica que sea role "user"
+    ensureOwnerOfCart,           // Verifica que el carrito sea tuyo (propiedad personal e individual)
     CartsController.addProduct  // <- Controlador original
 )
 // PURCHASE
@@ -25,4 +26,4 @@ router.post(
     CartsController.purchaseCart    // <- Controlador original
 );
 
-export default router;
+export default router

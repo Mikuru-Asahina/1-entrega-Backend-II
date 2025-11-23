@@ -26,6 +26,6 @@ const ticketSchema = new mongoose.Schema(
     {
         timestamps: true,
     }
-);
+)
 
 export const TicketModel = mongoose.model("Ticket", ticketSchema)

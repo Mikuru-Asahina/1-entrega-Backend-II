@@ -28,8 +28,16 @@ export default class CartsController {
     }
     static async addProduct(req, res) {
         try {
-            const { cid, pid } = req.params;
-            const result = await CartService.addProduct(cid, pid);
+            const { cid, pid } = req.params
+            // Validación extra (opcional)
+            const userCartId = req.user?.cart?._id || req.user?.cart
+            if (String(cid) !== String(userCartId)) {
+                return res.status(403).json({
+                    status: "error",
+                    message: "No puedes modificar un carrito que no es tuyo."
+                })
+            }
+            const result = await CartService.addProduct(cid, pid)
             res.status(200).json({
                 status: "success",
                 message: "Product added",
