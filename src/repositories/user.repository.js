@@ -7,9 +7,7 @@ class UsersRepository {
     static getUserById(id) {
         return UsersDAO.getUserById(id);
     }
-    static createUser(data) {
-        return UsersDAO.createUser(data);
-    }
 }
 
 export default UsersRepository
+

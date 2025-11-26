@@ -8,10 +8,7 @@ class UsersService {
     static async getUserById(id) {
         return await UsersRepository.getUserById(id);
     }
-    static async createUser(data) {
-        const dto = new UserDTO(data);
-        return await UsersRepository.createUser(dto);
-    }
 }
 
 export default UsersService
+

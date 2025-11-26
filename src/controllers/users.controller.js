@@ -17,15 +17,6 @@ class UsersController {
         res.status(404).json({ status: "error", message: error.message });
         }
     }
-    static async createUser(req, res) {
-        try {
-        const dto = req.body;
-        const user = await UsersService.createUser(dto);
-        res.status(201).json({ status: "success", payload: user });
-        } catch (error) {
-        res.status(400).json({ status: "error", message: error.message });
-        }
-    }
     }
 
 export default UsersController

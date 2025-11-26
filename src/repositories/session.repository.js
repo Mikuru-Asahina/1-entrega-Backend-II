@@ -1,4 +1,4 @@
-import SessionsDAO from "../dao/session.dao.js";
+import SessionsDAO from "../dao/session.dao.js"
 
 export default class SessionsRepository {
     static getByEmail(email) {
@@ -10,6 +10,7 @@ export default class SessionsRepository {
     }
 
     static updatePassword(email, hashedPassword) {
-        return SessionsDAO.updatePassword(email, hashedPassword);
+        return SessionsDAO.updatePassword(email, hashedPassword)
     }
 }
+

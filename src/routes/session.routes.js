@@ -27,3 +27,4 @@ router.post(
 
 export default router
 
+//session.routes.js -> autenticación, tokens, contraseñas

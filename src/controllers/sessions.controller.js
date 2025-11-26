@@ -26,9 +26,7 @@ export default class SessionsController {
     }
     static async current(req, res) {
         try {
-            const token = req.signedCookies.currentUser
-            const decoded = SessionsService.validateCurrentUser(token)
-            const sanitizedUser = new UserDTO(decoded)
+            const sanitizedUser = new UserDTO(req.user)
             res.render("current", { user: sanitizedUser })
         } catch (error) {
             res.status(403).render("login", { error: error.message });
@@ -41,7 +39,7 @@ export default class SessionsController {
 
     static async forgotPassword(req, res) {
     try {
-        const { email } = req.body;
+        const { email } = req.body
         const link = await SessionsService.generateResetLink(email)
         // en producción solo se envía por correo
         res.render("checkEmail", { resetLink: link })
@@ -53,10 +51,11 @@ export default class SessionsController {
         try {
             const { token, password } = req.body
             await SessionsService.resetPassword(token, password)
-            res.render("resetSuccess");
+            res.render("resetSuccess")
         } catch (error) {
             res.status(400).render("resetPassword", { error: error.message })
         }
     }
 
 }
+

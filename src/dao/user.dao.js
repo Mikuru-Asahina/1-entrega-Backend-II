@@ -9,9 +9,7 @@ class UsersDAO {
     if (!user) throw new Error("User not found");
     return user;
   }
-  static async createUser(data) {
-    return await UserModel.create(data);
-  }
 }
 
 export default UsersDAO
+

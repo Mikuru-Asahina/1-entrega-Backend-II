@@ -7,7 +7,8 @@ const cartSchema = new mongoose.Schema(
                 product: {
                     type: mongoose.Schema.Types.ObjectId,
                     ref: "Product",
-                    required: true
+                    required: [true, "El ID del producto es obligatorio"],
+                    index: true   // mejora búsquedas por producto
                 },
                 quantity: {
                     type: Number,

@@ -5,6 +5,12 @@ import { generateToken, verifyToken } from "../utils/jwt.js"
 export default class SessionsService {
     static async register(data) {
         const { first_name, last_name, email, password, age } = data
+        // Lista de correos que serán administradores
+        const ADMIN_EMAILS = [
+            "admin@xxx",
+            "supervisor@xxx",
+            "soporte@xxx"
+        ]
         // Validación 1: Campos vacíos
         if (!first_name || !last_name || !email || !password || !age) {
             throw new Error("Completa todos los campos para continuar.")
@@ -14,20 +20,29 @@ export default class SessionsService {
         if (Number.isNaN(ageNum) || ageNum < 18) {
             throw new Error("La edad debe ser un número válido y mayor o igual que 18.")
         }
-        // Validación 4: Correo duplicado
+        // Validación 3: Correo duplicado
         const userExists = await SessionsRepository.getByEmail(email);
         if (userExists) {
             throw new Error("El correo ya existe.");
         }
-        // Crear usuario
+        // Encriptar contraseña
         const hashedPassword = bcrypt.hashSync(password, bcrypt.genSaltSync(10))
+
+        // Permitir rol desde el body -> permite crear admins desde el endpoint /register
+        // const role = data.role || "user"    //⚠️ NO recomendado en producción (cualquiera podría ser admin)
+        const role = ADMIN_EMAILS.includes(email) ? "admin" : "user"
+        // Si el email coincide con el del "ADMIN_EMAILS" → asignar admin
+        // Si no → asignar user
+
+        // Crear el usuario final
         const newUser = {
             first_name,
             last_name,
             email,
             age: ageNum,
             password: hashedPassword,
-            role: "user" // por defecto
+            role, // USER por defecto
+            cart: null     // con esta opcion se crea el carrito AUTOMÁTICAMENTE al registrar un usuario nuevo
         }
         return await SessionsRepository.createUser(newUser)
     }
@@ -87,9 +102,9 @@ static async resetPassword(token, newPassword) {
             throw new Error("No puedes usar la misma contraseña anterior.")
         }
         // Encriptar nueva contraseña
-        const hashed = bcrypt.hashSync(newPassword, 10);
+        const hashed = bcrypt.hashSync(newPassword, 10)
         await UsersRepository.updatePassword(user._id, hashed)
-        return true;
+        return true
     }
 }
 

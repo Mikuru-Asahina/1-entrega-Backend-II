@@ -11,6 +11,7 @@ import envs from "./config/envs.js"
 import { connectDB } from "./config/db.js"
 
 // Routers
+import viewsRoutes from "./routes/views.routes.js"
 import sessionRoutes from "./routes/session.routes.js"
 import orderRoutes from "./routes/orders.router.js"
 import userRoutes from "./routes/users.router.js"
@@ -45,6 +46,7 @@ app.set("view engine", "handlebars")
 app.use(express.static(path.join(__dirname, "public")))
 
 // Montar routers 
+app.use("/", viewsRoutes)  
 app.use("/api/sessions", sessionRoutes)    
 app.use("/api/orders", orderRoutes)
 app.use("/api/users", userRoutes)
