@@ -1,97 +1,69 @@
-import mongoose from "mongoose"
 import {CartModel} from "../models/cart.model.js"
-import {ProductModel} from "../models/product.model.js"
-import {TicketModel} from "../models/ticket.model.js"
-import { v4 as uuidv4 } from "uuid"
 
-export default class CartDAO {
+export default class CartsDAO {
+    // Obtener todos los carritos
     static async getCarts() {
-        return await CartModel.find().lean()
+        return await CartModel.find().populate("products.product")
     }
+    // Obtener carrito por ID
     static async getCartById(cid) {
-        return await CartModel.findById(cid)
-            .populate("products.product")
-            .lean()
+        const cart = await CartModel.findById(cid).populate("products.product")
+        if (!cart) throw new Error("Carrito no encontrado")
+        return cart;
     }
+    // Crear un carrito
     static async createCart() {
         return await CartModel.create({ products: [] })
     }
-    static async addProduct(cid, pid) {
-        // Validación del ID de producto (o sea, que exista y este correctamente escrito)
-        if (!mongoose.Types.ObjectId.isValid(pid)) {
-            throw new Error("ID de producto inválido")
-        }
+    // Agregar producto a un carrito
+    static async addProduct(cid, pid, userId) {
         const cart = await CartModel.findById(cid)
         if (!cart) throw new Error("Carrito no encontrado")
-        // Limpieza preventiva: eliminar productos corruptos
-        cart.products = cart.products.filter(p => p.product)
-        // Buscar producto existente de manera segura
-        const existing = cart.products.find(p => {
-            return p.product && p.product.toString() === pid
-        })
-
-        if (existing) {
-            existing.quantity++
+        const productIndex = cart.products.findIndex(
+            p => p.product.toString() === pid
+        )
+        if (productIndex >= 0) {
+            cart.products[productIndex].quantity += 1
         } else {
             cart.products.push({ product: pid, quantity: 1 })
         }
-        return await cart.save()
+        await cart.save()
+        return await cart.populate("products.product")
     }
-    // Actualiza el carrito completo
-    static async updateCart(cid, newCartData) {
-        const updatedCart = await CartModel.findByIdAndUpdate(
-            cid,
-            newCartData,
-            { new: true } // devuelve el carrito actualizado
+    // Reemplazar todo el contenido del carrito
+    static async updateAllProducts(cid, products) {
+        const cart = await CartModel.findById(cid);
+        if (!cart) throw new Error("Carrito no encontrado")
+        cart.products = products
+        await cart.save()
+        return await cart.populate("products.product")
+    }
+    // Actualizar solo quantity de un producto
+    static async updateProductQuantity(cid, pid, quantity) {
+        const cart = await CartModel.findById(cid)
+        if (!cart) throw new Error("Carrito no encontrado")
+        const product = cart.products.find(p => p.product.toString() === pid)
+        if (!product) throw new Error("El producto no está en el carrito")
+        product.quantity = quantity
+        await cart.save()
+        return await cart.populate("products.product")
+    }
+    // Eliminar un producto del carrito
+    static async deleteProduct(cid, pid) {
+        const cart = await CartModel.findById(cid)
+        if (!cart) throw new Error("Carrito no encontrado")
+        cart.products = cart.products.filter(
+            p => p.product.toString() !== pid
         )
-        return updatedCart
+        await cart.save()
+        return await cart.populate("products.product")
     }
-    //COMPRA OPTIMIZADA
-    static async purchaseCart(cid, purchaserEmail) {
-        const cart = await CartModel.findById(cid).lean()
-        if (!cart) throw new Error("Carito no encontrado")
-        const purchasedProducts = [];
-        const failedProducts = [];
-        const saveOps = []; // operaciones de guardado de productos
-        // Procesar cada ítem del carrito
-        for (const item of cart.products) {
-            // Obtener producto REAL desde MongoDB en este momento
-            const product = await ProductModel.findById(item.product);
-            // Producto inexistente o eliminado
-            if (!product) {
-                failedProducts.push(item.product || "unknown");
-                continue;
-            }
-            // Validar stock en tiempo real
-            if (product.stock >= item.quantity) {
-                product.stock -= item.quantity;
-                saveOps.push(product.save());       
-                purchasedProducts.push({
-                    product,
-                    quantity: item.quantity
-                });
-            } else {
-                failedProducts.push(product._id);
-            }
-        }
-        // Guardar actualizaciones de stock en paralelo
-        await Promise.all(saveOps);
-        // Crear el ticket
-        const ticket = await TicketModel.create({
-            code: uuidv4(),
-            purchase_datetime: new Date(),
-            amount: purchasedProducts.reduce((acc, item) => acc + item.product.price * item.quantity, 0),
-            purchaser: purchaserEmail,
-        });
-        // Mantener solo los productos que FALLARON
-        const updatedProducts = cart.products.filter(item =>
-            failedProducts.includes(item.product.toString())
-        );
-        // Actualizar carrito
-        await CartModel.findByIdAndUpdate(cid, { products: updatedProducts });
-        return {
-            ticket,
-            failedProducts,
-        };
+    // Vaciar carrito
+    static async clearCart(cid) {
+        const cart = await CartModel.findById(cid)
+        if (!cart) throw new Error("Carrito no encontrado")
+        cart.products = []
+        await cart.save()
+        return cart
     }
 }

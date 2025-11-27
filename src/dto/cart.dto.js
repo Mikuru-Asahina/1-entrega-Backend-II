@@ -8,5 +8,6 @@ export default class CartDTO {
             price: p.product?.price,
         })) || [];
         this.createdAt = cart.createdAt;
+        this.updatedAt = cart.updatedAt;
     }
 }

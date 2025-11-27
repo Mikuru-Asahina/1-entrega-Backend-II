@@ -1,29 +1,29 @@
-import CartDAO from "../dao/cart.dao.js";
-import CartDTO from "../dto/cart.dto.js";
+import CartsDAO from "../dao/cart.dao.js"
 
-export default class CartRepository {
+export default class CartsRepository {
     static async getCarts() {
-        const carts = await CartDAO.getCarts()
-        return carts.map(c => new CartDTO(c))
+        return await CartsDAO.getCarts()
     }
     static async getCartById(cid) {
-        const cart = await CartDAO.getCartById(cid)
-        return new CartDTO(cart)
+        return await CartsDAO.getCartById(cid) //tomar esta funcion en vez de CartsDAO.getById(id)
     }
     static async createCart() {
-        const cart = await CartDAO.createCart()
-        return new CartDTO(cart)
+        return await CartsDAO.createCart()
     }
-    static async addProduct(cid, pid) {
-        const cart = await CartDAO.addProduct(cid, pid)
-        return new CartDTO(cart)
+    static async addProduct(cid, pid, userId) {
+        return await CartsDAO.addProduct(cid, pid, userId)
     }
-    static async updateCart(cid, cartData) {
-        const updatedCart = await CartDAO.updateCart(cid, cartData)
-        return new CartDTO(updatedCart)
+    static async updateCartProducts(cid, products) {
+        return await CartsDAO.updateAllProducts(cid, products)
     }
-    static async purchaseCart(cid, purchaserEmail) {
-        const result = await CartDAO.purchaseCart(cid, purchaserEmail)
-        return result
+    static async updateProductQuantity(cid, pid, quantity) {
+        return await CartsDAO.updateProductQuantity(cid, pid, quantity)
+    }
+    static async deleteProduct(cid, pid) {
+        return await CartsDAO.deleteProduct(cid, pid)
+    }
+    static async clearCart(cid) {
+        return await CartsDAO.clearCart(cid)
     }
 }
+

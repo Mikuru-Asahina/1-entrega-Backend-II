@@ -17,6 +17,7 @@ import orderRoutes from "./routes/orders.router.js"
 import userRoutes from "./routes/users.router.js"
 import businessRoutes from "./routes/business.router.js"
 import cartsRouter from "./routes/carts.router.js"
+import productsRoutes from "./routes/products.routes.js"
 
 //settings
 const app = express()
@@ -52,6 +53,7 @@ app.use("/api/orders", orderRoutes)
 app.use("/api/users", userRoutes)
 app.use("/api/business", businessRoutes)
 app.use("/api/carts", cartsRouter)
+app.use("api/products", productsRoutes)
 
 // 404 Handler
 app.use((req, res) => {
@@ -67,3 +69,4 @@ try {
 } catch (err) {
     console.error("Error al iniciar el servidor:", err)
 }
+

@@ -25,32 +25,5 @@ export const authorizeRoles = (...allowedRoles) => {
     }
 }
 
-export const ensureOwnerOfCart = (req, res, next) => {
-    try {
-        const cartIdParam = req.params.cid
-        const userCartId = req.user.cart?._id || req.user.cart
-        if (!userCartId) {
-            return res.status(403).json({
-                status: "error",
-                message: "El usuario no tiene un carrito asignado."
-            })
-        }
-        if (String(cartIdParam) !== String(userCartId)) {
-            return res.status(403).json({
-                status: "error",
-                message: "Solo puedes agregar productos a TU propio carrito."
-            })
-        }
-        next()
-        
-    } catch (error) {
-        return res.status(500).json({
-            status: "error",
-            message: "Error verificando propiedad del carrito."
-        })
-    }
-}
-
-
 //"¿Tienes permitido hacer esto?" -> authorizeRoles
 

@@ -1,81 +1,96 @@
 import CartService from "../services/carts.service.js";
 
 export default class CartsController {
+    // GET /api/carts  → Solo admin
     static async getCarts(req, res) {
         try {
             const carts = await CartService.getCarts();
-            res.status(200).json({ status: "success", payload: carts });
+            res.status(200).json({ status: "success", payload: carts, message: `Aqui se muestran todos los carritos creados` })
         } catch (error) {
-            res.status(500).json({ status: "error", message: error.message });
+            res.status(500).json({ status: "error", message: error.message })
         }
     }
+    // GET /api/carts/:cid
     static async getCartById(req, res) {
         try {
-            const { cid } = req.params;
-            const cart = await CartService.getCartById(cid);
-            res.status(200).json({ status: "success", payload: cart });
+            const { cid } = req.params
+            const cart = await CartService.getCartById(cid)
+            res.status(200).json({ status: "success", payload: cart, message: `Carrito cuyo id es ${cid} ` })
         } catch (error) {
-            res.status(404).json({ status: "error", message: error.message });
+            res.status(404).json({ status: "error", message: error.message })
         }
     }
+    // POST /api/carts  → Crear carrito
     static async createCart(req, res) {
         try {
-            const newCart = await CartService.createCart();
-            res.status(201).json({ status: "success", payload: newCart });
+            const newCart = await CartService.createCart()
+            res.status(201).json({ status: "success", payload: newCart, message: `Carrito creado` })
         } catch (error) {
-            res.status(500).json({ status: "error", message: error.message });
+            res.status(500).json({ status: "error", message: error.message })
         }
     }
+    // POST /api/carts/:cid/product/:pid  → Solo user
     static async addProduct(req, res) {
         try {
-            const { cid, pid } = req.params;
-            const userId = req.user._id;
-            const userRole = req.user.role;
-            // SOLO extraemos los valores y los enviamos al Service
-            const result = await CartService.addProduct({
-                cartId: cid,
-                productId: pid,
-                userId,
-                userRole
-            });
-            res.status(200).json({
-                status: "success",
-                message: "Producto añadido",
-                payload: result
-            });
+            const { cid, pid } = req.params
+            const userId = req.user._id      // viene del middleware `current`
+            const updatedCart = await CartService.addProduct(cid, pid, userId)
+            res.status(200).json({ status: "success", payload: updatedCart, message: `Producto añadido` })
         } catch (error) {
-            res.status(500).json({ status: "error", message: error.message });
+            res.status(400).json({ status: "error", message: error.message })
         }
     }
-
+    // PUT /api/carts/:cid  → Actualizar todos los productos (solo admin)
+    static async updateAllProducts(req, res) {
+        try {
+            const { cid } = req.params
+            const products = req.body // array de productos
+            const updatedCart = await CartService.updateAllProducts(cid, products);
+            res.status(200).json({ status: "success", payload: updatedCart, message: `Producto actualizado` })
+        } catch (error) {
+            res.status(400).json({ status: "error", message: error.message })
+        }
+    }
+    // PUT /api/carts/:cid/product/:pid → actualizar quantity
+    static async updateProductQuantity(req, res) {
+        try {
+            const { cid, pid } = req.params
+            const { quantity } = req.body
+            const updatedCart = await CartService.updateProductQuantity(cid, pid, quantity)
+            res.status(200).json({ status: "success", payload: updatedCart, message: `Producto con id:${pid} actualizada a la cantidad ${quantity} ` })
+        } catch (error) {
+            res.status(400).json({ status: "error", message: error.message })
+        }
+    }
+    // DELETE /api/carts/:cid/product/:pid
+    static async deleteProduct(req, res) {
+        try {
+            const { cid, pid } = req.params
+            const updatedCart = await CartService.deleteProduct(cid, pid)
+            res.status(200).json({ status: "success", payload: updatedCart, message: `Producto con id:${pid} eliminado del carrito ${cid}` })
+        } catch (error) {
+            res.status(400).json({ status: "error", message: error.message })
+        }
+    }
+    // DELETE /api/carts/:cid  → Vaciar carrito
+    static async clearCart(req, res) {
+        try {
+            const { cid } = req.params
+            const clearedCart = await CartService.clearCart(cid)
+            res.status(200).json({ status: "success", payload: clearedCart, message: `Carrito con ${cid} eliminado` })
+        } catch (error) {
+            res.status(400).json({ status: "error", message: error.message })
+        }
+    }
     // COMPRA que viene de /:cid/purchase
     static async purchaseCart(req, res) {
-        try {
-            const { cid } = req.params;
-            const purchaserEmail = req.user?.email || req.body.email; // pueder ser que venga de JWT, investigar
-            if (!purchaserEmail) {
-                return res.status(400).json({
-                status: "error",
-                message: "Purchaser email missing",
-                });
-            }
-            const result = await CartService.purchaseCart(cid, purchaserEmail);
-            res.status(200).json({
-                status: "success",
-                message: "Cart purchased",
-                payload: result,
-            });
-        } catch (error) {
-            res.status(500).json({
-                status: "error",
-                message: error.message,
-            });
-        }
+    try {
+        const { cid } = req.params
+        const userEmail = req.user.email
+        const result = await CartService.purchaseCart(cid, userEmail)
+        res.status(200).json({ status: "success", message: "Compra procesada correctamente", payload: result })
+    } catch (error) {
+        res.status(500).json({ status: "error", message: error.message })
     }
 }
-
-/*
-Lo único válido es purchase . Todo lo demas verificar con el proyecto anterior
-ya que puede ser que la funcion updateProductQuantity o clearCart, 
-este reservado solo para el ADMIN y no para el USER.
-*/
+}

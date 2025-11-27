@@ -7,9 +7,9 @@ export default class SessionsService {
         const { first_name, last_name, email, password, age } = data
         // Lista de correos que serán administradores
         const ADMIN_EMAILS = [
-            "admin@xxx",
-            "supervisor@xxx",
-            "soporte@xxx"
+            "admin@example.com",
+            "supervisor@test.com",
+            "soporte@prueba.com"
         ]
         // Validación 1: Campos vacíos
         if (!first_name || !last_name || !email || !password || !age) {
@@ -107,4 +107,3 @@ static async resetPassword(token, newPassword) {
         return true
     }
 }
-

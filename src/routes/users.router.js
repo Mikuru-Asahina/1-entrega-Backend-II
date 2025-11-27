@@ -11,3 +11,6 @@ export default router
 
 //users.router.js -> administración de usuarios (solo admin)
 
+/*
+NOTA: para probar la ENTREGA FINAL dirigirse a session.routes.js 
+*/
