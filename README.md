@@ -96,3 +96,5 @@ NAR :)
 
 ### Nota
 El registro de usuario, login y demás se realiza mediante el endpoint: "/api/sessions/"
+
+Para la ruta "/:cid/purchase" no se ha configurado el envio del e-mail debido a que la consigna no lo pide. Por ello, siempre saldrá: "error al enviar al correo"
