@@ -14,7 +14,10 @@ class SessionsDAO {
             { email },
             { password: hashedPassword },
             { new: true }
-        );
+        )
+    }
+    static async updateUser(id, data) {
+        return await UserModel.findByIdAndUpdate(id, data, { new: true })
     }
 }
 

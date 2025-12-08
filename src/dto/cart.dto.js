@@ -11,3 +11,4 @@ export default class CartDTO {
         this.updatedAt = cart.updatedAt;
     }
 }
+

@@ -10,6 +10,7 @@ function generateToken(user) {
     first_name: user.first_name,
     last_name: user.last_name,
     age: user.age,
+    cart: user.cart,
   }
   return jwt.sign(payload, JWT_SECRET, { expiresIn: "1h" })
 }

@@ -13,16 +13,10 @@ router.post("/reset-password", SessionsController.resetPassword)
 
 // Rutas protegidas (solo usuarios autenticados)
 router.get(
-  "/current",
-  current,                         // Verifica token en cookies
-  authorizeRoles("user", "admin"), // Acepta ambos roles
-  SessionsController.current
+  "/current", current, authorizeRoles("user", "admin"), SessionsController.current
 )
 router.post(
-  "/logout",
-  current,                         // Debes estar autenticado
-  authorizeRoles("user", "admin"), // Puedes ser user o admin
-  SessionsController.logout
+  "/logout", current, authorizeRoles("user", "admin"), SessionsController.logout
 )
 
 export default router

@@ -1,13 +1,14 @@
 import TicketDAO from "../dao/ticket.dao.js";
 
 export default class TicketRepository {
-    static create(data) {
-        return TicketDAO.createTicket(data)
+    static async createTicket(data) {
+        return await TicketDAO.createTicket(data)
     }
-    static async getTicketById(id) {
-        return await TicketDAO.getTickets(id)
+    static async getTicketByCode(code) {
+        return await TicketDAO.getTicketByCode(code)
     }
-    static getTicketByCode(code) {
-        return TicketDAO.getByCode(code)
+    static async getTickets() {
+        return await TicketDAO.getTickets()
     }
 }
+

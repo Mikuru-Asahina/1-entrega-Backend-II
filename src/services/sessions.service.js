@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt"
 import SessionsRepository from "../repositories/session.repository.js"
 import { generateToken, verifyToken } from "../utils/jwt.js"
+import CartService from "./carts.service.js"
 
 export default class SessionsService {
     static async register(data) {
@@ -33,9 +34,8 @@ export default class SessionsService {
         const role = ADMIN_EMAILS.includes(email) ? "admin" : "user"
         // Si el email coincide con el del "ADMIN_EMAILS" → asignar admin
         // Si no → asignar user
-
-        // Crear el usuario final
-        const newUser = {
+        // Crear usuario con cart: null inicialmente o sea sin dueño
+        const newUser = await SessionsRepository.createUser({
             first_name,
             last_name,
             email,
@@ -43,8 +43,21 @@ export default class SessionsService {
             password: hashedPassword,
             role, // USER por defecto
             cart: null     // con esta opcion se crea el carrito AUTOMÁTICAMENTE al registrar un usuario nuevo
+        })
+        if (!newUser) throw new Error("Error creando usuario en base de datos.");
+        //Crear carrito
+        const userCart = await CartService.createCart()
+        if (!userCart?.id) throw new Error("Error creando carrito para el usuario.")
+        //Asociar carrito al usuario
+        const updatedUser = await SessionsRepository.updateUser(
+            newUser._id,
+            { cart: userCart.id }
+        )
+        //Retornar usuario final
+        return {
+            ...updatedUser.toObject(),
+            cart: userCart.id
         }
-        return await SessionsRepository.createUser(newUser)
     }
 
     static async login(email, password) {
@@ -107,3 +120,4 @@ static async resetPassword(token, newPassword) {
         return true
     }
 }
+

@@ -25,5 +25,13 @@ export default class ProductDAO {
         const result = await ProductModel.findByIdAndDelete(pid)
         return !!result
     }
+    //MÉTODO NUEVO → usado para purchaseCart
+    static async updateStock(pid, newStock) {
+        return await ProductModel.findByIdAndUpdate(
+            pid,
+            { stock: newStock },
+            { new: true }
+        ).lean()
+    }
 }
 

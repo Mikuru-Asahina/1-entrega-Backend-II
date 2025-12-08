@@ -24,7 +24,7 @@ export default class ProductsRepository {
     static async deleteProduct(pid) {
         return await ProductDAO.deleteProduct(pid)
     }
-    static async updateStock(id, newStock) {
-    return await ProductDAO.updateById(id, { stock: newStock })
+    static async updateStock(pid, newStock) {
+        return await ProductDAO.updateProduct(pid, { stock: newStock })
     }
 }

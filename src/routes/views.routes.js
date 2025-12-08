@@ -1,5 +1,6 @@
 import { Router } from "express"
 import { current } from "../middlewares/current.js"
+import SessionsController from "../controllers/sessions.controller.js"
 
 const router = Router()
 
@@ -15,11 +16,11 @@ router.get("/forgot-password", (req, res) => {
 router.get("/reset-password", (req, res) => {
     res.render("resetPassword")
 })
-// Vista de inicio (PROTEGIDA)
-router.get("/current", current, (req, res) => {
-    res.render("current", {
-        user: req.user   // ← Enviamos el usuario a Handlebars
-    })
-})
+// Vista de inicio (PROTEGIDA) en HTML
+router.get(
+    "/current",
+    current,                    // Necesita sesión activa
+    SessionsController.currentView
+)
 
 export default router

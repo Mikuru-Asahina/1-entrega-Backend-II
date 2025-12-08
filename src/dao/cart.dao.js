@@ -16,17 +16,25 @@ export default class CartsDAO {
         return await CartModel.create({ products: [] })
     }
     // Agregar producto a un carrito
-    static async addProduct(cid, pid, userId) {
-        const cart = await CartModel.findById(cid)
+    static async addProduct(cid, pid, userId, quantity = 1) {
+        const cart = await CartModel.findById(cid);
         if (!cart) throw new Error("Carrito no encontrado")
+        // Buscar si el producto ya existe en el carrito
         const productIndex = cart.products.findIndex(
             p => p.product.toString() === pid
         )
+
         if (productIndex >= 0) {
-            cart.products[productIndex].quantity += 1
+            // SI YA EXISTE → Aumentar la cantidad REAL enviada por el usuario
+            cart.products[productIndex].quantity += Number(quantity);
         } else {
-            cart.products.push({ product: pid, quantity: 1 })
+            // SI NO EXISTE → Agregar producto con la cantidad REAL enviada
+            cart.products.push({
+                product: pid,
+                quantity: Number(quantity)
+            })
         }
+
         await cart.save()
         return await cart.populate("products.product")
     }
@@ -44,7 +52,7 @@ export default class CartsDAO {
         if (!cart) throw new Error("Carrito no encontrado")
         const product = cart.products.find(p => p.product.toString() === pid)
         if (!product) throw new Error("El producto no está en el carrito")
-        product.quantity = quantity
+        product.quantity = Number(quantity)
         await cart.save()
         return await cart.populate("products.product")
     }
@@ -67,3 +75,4 @@ export default class CartsDAO {
         return cart
     }
 }
+

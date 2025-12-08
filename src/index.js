@@ -53,7 +53,7 @@ app.use("/api/orders", orderRoutes)
 app.use("/api/users", userRoutes)
 app.use("/api/business", businessRoutes)
 app.use("/api/carts", cartsRouter)
-app.use("api/products", productsRoutes)
+app.use("/api/products", productsRoutes)
 
 // 404 Handler
 app.use((req, res) => {

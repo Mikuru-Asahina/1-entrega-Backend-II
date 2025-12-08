@@ -40,7 +40,7 @@ export default class ProductsController {
         try {
             const { pid } = req.params;
             await ProductService.deleteProduct(pid)
-            res.status(200).json({ status: "success", message: "Product deleted" })
+            res.status(200).json({ status: "success", message: "Producto eliminado" })
         } catch (error) {
             res.status(404).json({ status: "error", message: error.message })
         }

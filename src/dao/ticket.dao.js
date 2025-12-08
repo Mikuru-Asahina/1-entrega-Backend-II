@@ -1,13 +1,14 @@
 import {TicketModel} from "../models/ticket.model.js"
 
 export default class TicketDAO {
-    static createTicket(data) {
-        return TicketModel.create(data);
+    static async createTicket(data) {
+        const ticket = await TicketModel.create(data)
+        return ticket.toObject()
     }
-    static getTickets(id) {
-        return TicketModel.findById(id).lean()
+    static async getTicketByCode(code) {
+        return await TicketModel.findOne({ code }).lean()
     }
-    static getByCode(code) {
-        return TicketModel.findOne({ code }).lean()
+    static async getTickets() {
+        return await TicketModel.find().lean()
     }
 }

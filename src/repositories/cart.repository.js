@@ -7,11 +7,12 @@ export default class CartsRepository {
     static async getCartById(cid) {
         return await CartsDAO.getCartById(cid) //tomar esta funcion en vez de CartsDAO.getById(id)
     }
+    // Se mantiene porque el Service lo usa para crear el carrito del usuario nuevo
     static async createCart() {
         return await CartsDAO.createCart()
     }
-    static async addProduct(cid, pid, userId) {
-        return await CartsDAO.addProduct(cid, pid, userId)
+    static async addProduct(cid, pid, userId, quantity) {
+        return await CartsDAO.addProduct(cid, pid, userId, quantity)
     }
     static async updateCartProducts(cid, products) {
         return await CartsDAO.updateAllProducts(cid, products)
@@ -26,4 +27,3 @@ export default class CartsRepository {
         return await CartsDAO.clearCart(cid)
     }
 }
-
